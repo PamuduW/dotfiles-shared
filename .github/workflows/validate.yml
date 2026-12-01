@@ -6,16 +6,10 @@ name: Validate
 # either product fails on this repository, where it was made, rather than on
 # whichever consumer next happened to run.
 on:
-  # This one keeps its push trigger where the two products dropped theirs. Its
-  # job is to run BOTH consumers against this checkout, so a break here is a
-  # break in code neither consumer has pulled yet. Waiting for a daily run
-  # would surface it up to a day later, on whichever product happened to run
-  # next -- which is exactly the failure this repository exists to prevent.
-  # `development` is here because that is where the work happens now. A
-  # contract break caught only on main is caught after the merge that
-  # introduced it, which is too late to be the early warning this trigger
-  # exists to be.
+  # Validate both consumers before a PR merges and on both working branches.
   push:
+    branches: [main, development]
+  pull_request:
     branches: [main, development]
   workflow_dispatch:
   # Daily as well, at 10:00 Asia/Colombo (04:30 UTC, which is what cron
@@ -30,8 +24,8 @@ permissions:
   contents: read
 
 env:
-  # Feature branch names need not exist in the consumer repositories.
-  CONSUMER_REF: ${{ github.ref_name == 'development' && 'development' || 'main' }}
+  # PR consumers follow the target branch; other refs select a stable branch.
+  CONSUMER_REF: ${{ (github.base_ref == 'development' || (github.base_ref == '' && github.ref_name == 'development')) && 'development' || 'main' }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
