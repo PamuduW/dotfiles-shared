@@ -75,3 +75,8 @@ both Bash and Python, and the full consuming contract.
 This repository is canonical. There is no sync step and no vendored second
 copy to keep aligned — edit here, then run both consumers' suites, which
 exercise this code through their own parity tests.
+
+CI validates pushes and pull requests targeting `main` or `development`.
+PR runs test GitHub's merge result against consumers on the target branch.
+Development pushes use development consumers; main and other dispatched refs
+use main consumers. The shared checkout always stays on the run's own ref.
