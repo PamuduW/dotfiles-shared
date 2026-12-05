@@ -2,12 +2,11 @@
 # shellcheck disable=SC2178,SC2313  # Namerefs to associative arrays; both are ShellCheck false positives here.
 # Repository-first update state machine.
 #
-# Shared verbatim with the sibling repository: preflight (validate the worktree,
+# Loaded by both consumers from this repository: preflight (validate the worktree,
 # origin, branch, upstream), classify (current / ahead / behind / diverged /
 # dirty), request approval, apply, and preserve recovery data. This is the
 # safety contract that gates every install and update in both products, so it
-# lives in one place. Edit the copy in dotfiles/ and run scripts/sync-shared.sh;
-# the gate fails if the two copies diverge.
+# lives here. Edit this file and run both consumer suites.
 #
 # Three things legitimately differ per product and are parameterized:
 #
