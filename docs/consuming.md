@@ -90,16 +90,23 @@ way a real machine is and exercises the same resolution an operator gets.
 
 ## What CI runs, and against which revision
 
-| Repository | On push | Weekly |
+| Repository | On push | Daily at 04:30 UTC |
 |---|---|---|
 | `dotfiles-shared` | lint this tree, CONTRACT agreement, both consumers' full gates | the same |
-| `agentbot` | full gate on Python 3.10 | 3.10 and 3.12, plus the live GitHub descriptor gate |
+| `agentbot` | full gate on Python 3.10 | 3.10 and 3.12 with slow tests, plus the live GitHub descriptor gate when configured |
 | `dotfiles` | full gate | the same, plus a fresh-machine bootstrap |
 
-**Every job resolves `main`, not the pinned revision.** A consumer's CI clones
-this repository's `main`, and this repository's CI clones each consumer's
-`main`. That is deliberate: drift shows up on the next push rather than when
-somebody happens to bump a submodule pin.
+Agentbot and Dotfiles CI check out the default branch of this repository
+(`main`). Dotfiles' bootstrap smoke test also downloads the published bootstrap
+from Dotfiles `main`. In this repository's CI, the shared checkout is the run's
+revision. The contract and consumer jobs pair it with each consumer's
+`development` when the PR targets `development` or the run is on that branch.
+Other runs use each consumer's `main`. These pairings surface drift independently
+of the workspace's submodule pins.
+
+When the selected consumer provides `.github/scripts/fetch-shfmt.sh`, the
+consumer job runs it and puts the verified formatter first on the gate's
+`PATH`. Older consumer branches use the runner's distribution package.
 
 It has a consequence worth knowing. A push here can turn a consumer red without
 that consumer changing, and the failure appears on both. That is the intended

@@ -53,8 +53,7 @@ py_service_available() {
 	script="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/python/service.py"
 	[[ -f "$script" ]] || return 1
 
-	# No bytecode: the shared tree is vendored and held byte-identical with the
-	# sibling repository, where a stale __pycache__ masks an edit.
+	# Keep runtime bytecode files out of the shared source checkout.
 	coproc PY_SERVICE { PYTHONDONTWRITEBYTECODE=1 python3 "$script" 2>/dev/null; } || return 1
 	_PY_SERVICE_STATE=ready
 	return 0
