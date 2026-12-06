@@ -149,7 +149,9 @@ def _git_config(*args: str) -> str:
 
 def git_identity() -> str:
     return probe_classify.git_identity(
-        name=_git_config("user.name"), email=_git_config("user.email")
+        name=_git_config("user.name"),
+        email=_git_config("user.email"),
+        includes=bool(_git_config("--get-regexp", r"^includeif\.")),
     )
 
 
