@@ -59,9 +59,9 @@ jobs:
       - name: Consumer formatter regression
         run: bash tests/test_consumer_formatter.sh
       - name: ShellCheck
-        run: shellcheck -x -e SC1091,SC2178,SC2313 $(find scripts tests -name '*.sh')
+        run: find scripts tests -name '*.sh' -print0 | xargs -0 -r shellcheck -x -e SC1091,SC2178,SC2313
       - name: Formatting
-        run: shfmt -d $(find scripts tests -name '*.sh')
+        run: find scripts tests -name '*.sh' -print0 | xargs -0 -r shfmt -d
       - name: Ruff
         run: |
           ruff check scripts tests
