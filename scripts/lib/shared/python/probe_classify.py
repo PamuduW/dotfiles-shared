@@ -186,11 +186,14 @@ def git_credential(
     return "check|Git configuration incomplete"
 
 
-def git_identity(*, name: str, email: str) -> str:
+def git_identity(*, name: str, email: str, includes: bool = False) -> str:
     """Both halves or neither: an identity with only one of them configured is
-    not usable, and `git commit` says so at the worst possible moment."""
+    not usable, and `git commit` says so at the worst possible moment. Global
+    conditional includes count instead: they set the identity per directory."""
     if name and email:
         return f"configured|{name} <{email}>"
+    if includes:
+        return "configured|per directory (conditional includes)"
     return "missing|not configured"
 
 
@@ -345,8 +348,8 @@ def classify(fields: list[str]) -> str:
         )
 
     if name == "git_identity":
-        user, email = args
-        return git_identity(name=user, email=email)
+        user, email, *rest = args
+        return git_identity(name=user, email=email, includes=rest[:1] == ["1"])
     if name == "python_runtime":
         python3_present, pip_ok, venv_ok = args
         return python_runtime(
