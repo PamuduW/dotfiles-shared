@@ -142,6 +142,11 @@ def _paint(text: str, code: str, *, color: bool) -> str:
     return f"{code}{text}{RESET}" if color else text
 
 
+def _four_cells(line: str) -> tuple[str, str, str, str]:
+    first, second, third, fourth, *_ = [*line.split("|", 4), "", "", ""]
+    return first, second, third, fourth
+
+
 def main(argv: list[str] | None = None, rows: list[str] | None = None) -> int:
     # `rows` is how the one-process-per-command service hands over a table it
     # already has in memory; standalone callers still pipe them in on stdin.
@@ -177,7 +182,7 @@ def main(argv: list[str] | None = None, rows: list[str] | None = None) -> int:
             line = line.rstrip("\n")
             if not line:
                 continue
-            cells = tuple([*line.split("|"), "", "", "", ""][:4])
+            cells = _four_cells(line)
             rendered = layout.format_four_column_row(widths4, cells)
             action_fit = layout.fit_line(cells[3], widths4[3])
             painted = color_action(action_fit, color=color)
