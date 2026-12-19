@@ -88,7 +88,11 @@ def stow_targets(repo: Path) -> str:
     """
     home = _home()
     missing = 0
-    for target_pattern, expected_pattern in STOW_TARGETS:
+    targets = STOW_TARGETS
+    # Older Dotfiles releases do not ship ai-brief.
+    if (repo / "bin/bin/ai-brief").is_file():
+        targets += (("{home}/bin/ai-brief", "{repo}/bin/bin/ai-brief"),)
+    for target_pattern, expected_pattern in targets:
         target = Path(target_pattern.format(home=home, repo=repo))
         expected = Path(expected_pattern.format(home=home, repo=repo))
         if not target.is_symlink() or target.resolve() != expected.resolve():
