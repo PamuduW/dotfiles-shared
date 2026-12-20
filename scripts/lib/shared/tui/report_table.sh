@@ -77,6 +77,7 @@ rt_report_columns() {
 	fi
 	[[ "$cols" =~ ^[0-9]+$ ]] || cols=80
 	((cols < 32)) && cols=32
+	((cols > 144)) && cols=144
 	printf '%s\n' "$cols"
 }
 
