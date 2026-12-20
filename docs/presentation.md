@@ -11,6 +11,8 @@ product owns the screens it draws on top of them.
 
 ## Shape of a report
 
+Tables use at most 144 columns so the results stay near their labels on wide terminals.
+
     <blank>
       === Title ===                   header, bold + orange
       Tool › Title                    breadcrumb, dim

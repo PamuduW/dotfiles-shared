@@ -24,7 +24,7 @@ def three_column_widths(columns: int) -> TableWidths:
     Mirrors _rt_three_column_widths. The 8 subtracted covers the two leading
     spaces and the two ' | ' separators.
     """
-    available = columns - 8
+    available = min(columns, 144) - 8
     label = max(10, available * 30 // 100)
     result = max(7, available * 14 // 100)
     detail = available - label - result
@@ -91,7 +91,7 @@ def four_column_widths(columns: int) -> FourWidths:
     The 11 subtracted covers the two-space indent and the three ' | '
     separators.
     """
-    available = columns - 11
+    available = min(columns, 144) - 11
     w4 = 18 if available >= 55 else available * 25 // 100
     w1 = (available - w4) * 25 // 100
     w2 = (available - w4) * 42 // 100
