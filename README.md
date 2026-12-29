@@ -11,7 +11,7 @@ runtime.
 |---|---|
 | `scripts/lib/shared/tui/` | The Bash renderer: colours, menus, tables, TTY handling |
 | `scripts/lib/shared/python/` | The Python layout module and probe/report helpers |
-| `scripts/lib/shared/*.sh` | Token storage, repository update, askpass, sudo priming |
+| `scripts/lib/shared/*.sh` | Platform detection, token storage, repository update, askpass, sudo priming |
 | `tests/lib/shared/assert.sh` | The assertion helpers both test suites use |
 
 The paths are deliberately the ones the consumers already used, so each
@@ -40,6 +40,10 @@ without an HTTPS credential helper; the probe does not test network access.
 An absent helper is informational even without a GitHub CLI protocol setting:
 SSH and public HTTPS reads do not require one. Missing submodule defaults still
 need attention.
+
+Revision 6 adds `platform.sh` (`platform_os`, `platform_arch` and
+`platform_environment`) and `macos_session.sh` (`macos_session_enter`). The
+launchers of both consumers load them, so both require 6.
 
 At least, not exactly. A raise means a consumer started needing something this
 tree gained, so a shared checkout *ahead* of a consumer is a superset and is
