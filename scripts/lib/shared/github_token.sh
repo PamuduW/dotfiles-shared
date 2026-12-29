@@ -183,10 +183,23 @@ _github_token_warn() {
 	printf 'Warning: %s; continuing anonymously.\n' "$message" >&2
 }
 
+# The path's own mode in octal, without a leading zero: 600, 700, 2700.
+#
+# GNU stat first, then BSD stat, whichever PATH supplies. BSD's %Lp alone drops
+# the setuid, setgid and sticky digit, so a 2700 directory would pass as 700.
+# No answer from either is a failure, and every caller refuses on it.
+_github_token_mode() {
+	local path="$1" mode
+	mode="$(stat -c %a -- "$path" 2>/dev/null)" ||
+		mode="$(stat -f %Mp%Lp -- "$path" 2>/dev/null)" || return 1
+	[[ "$mode" =~ ^[0-7]+$ ]] || return 1
+	printf '%o\n' "$((8#$mode))"
+}
+
 _github_token_private_dir() {
 	local dir="$1" mode
 	[[ -d "$dir" && ! -L "$dir" ]] || return 1
-	mode="$(stat -c %a -- "$dir" 2>/dev/null || true)"
+	mode="$(_github_token_mode "$dir" || true)"
 	[[ "$mode" == 700 ]]
 }
 
@@ -200,7 +213,7 @@ _github_token_read_private_file() {
 		_github_token_warn "$label has unsafe path or directory permissions" "$file"
 		return 0
 	fi
-	mode="$(stat -c %a -- "$file" 2>/dev/null || true)"
+	mode="$(_github_token_mode "$file" || true)"
 	if [[ "$mode" != 600 ]]; then
 		_github_token_warn "$label must have mode 600" "$file"
 		return 0
@@ -262,7 +275,7 @@ github_token_write() {
 		umask "$old_umask"
 	fi
 	if [[ -e "$file" || -L "$file" ]]; then
-		if [[ ! -f "$file" || -L "$file" || "$(stat -c %a -- "$file" 2>/dev/null || true)" != 600 ]]; then
+		if [[ ! -f "$file" || -L "$file" || "$(_github_token_mode "$file" || true)" != 600 ]]; then
 			_github_token_warn "token destination is unsafe" "$file"
 			return 1
 		fi
@@ -302,11 +315,27 @@ github_token_remove() {
 	rm -f -- "$file"
 }
 
+# The SHA-256 of stdin. Not every macOS has sha256sum; shasum is the fallback.
+_github_token_sha256() {
+	local digest
+	if command -v sha256sum >/dev/null 2>&1; then
+		digest="$(sha256sum)" || return 1
+	else
+		digest="$(shasum -a 256 2>/dev/null)" || return 1
+	fi
+	digest="${digest%% *}"
+	[[ "$digest" =~ ^[0-9a-f]{64}$ ]] || return 1
+	printf '%s\n' "$digest"
+}
+
 github_token_fingerprint() {
 	local token="$1" digest
 	github_token_is_valid "$token" || return 1
-	digest="$(printf '%s' "$token" | sha256sum | awk '{print substr($1,1,8)}')"
-	printf '…%s (sha256:%s)\n' "${token: -4}" "$digest"
+	if digest="$(printf '%s' "$token" | _github_token_sha256)"; then
+		printf '…%s (sha256:%s)\n' "${token: -4}" "${digest:0:8}"
+	else
+		printf '…%s (sha256 unavailable)\n' "${token: -4}"
+	fi
 }
 
 github_token_export_if_valid() {

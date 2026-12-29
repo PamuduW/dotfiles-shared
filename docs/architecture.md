@@ -6,6 +6,8 @@
 |---|---|
 | `scripts/lib/shared/tui/` | The Bash renderer: colours, menus, tables, TTY handling |
 | `scripts/lib/shared/python/` | The Python layout module, probe classification, and the report renderer |
+| `scripts/lib/shared/platform.sh` | Operating system, processor and WSL detection, and nothing that depends on the answer |
+| `scripts/lib/shared/macos_session.sh` | On a Mac, finds Homebrew, names missing packages, restarts a launcher in Homebrew Bash and puts GNU tools on that process's `PATH`. Does nothing elsewhere |
 | `scripts/lib/shared/github_token.sh` | Token storage, validation, and the GitHub check, including the scope reading that refuses a write-capable credential |
 | `scripts/lib/shared/github_token_menu.sh` | The token screen both products show |
 | `scripts/lib/shared/repo_update.sh` | The repository update state machine |
@@ -43,6 +45,8 @@ the column boundaries of the two renderers once disagreed by one place, and a
 
 - **Component logic, install flows, and product-specific menus.** Those belong
   to the consuming repository.
+- **What a platform gets.** `platform.sh` says which system this is. Package
+  choice, asset names and component availability belong to the consumer.
 - **The resolver.** `scripts/lib/shared_resolve.sh` and
   `agentbot/src/shared_paths.py` live in the consumers, in duplicate, because
   they are what *finds* this repository. They use only Bash builtins and the
