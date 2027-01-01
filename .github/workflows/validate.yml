@@ -137,13 +137,16 @@ jobs:
           python-version: "3.10"
       - name: Install tooling
         working-directory: ${{ matrix.consumer }}
+        env:
+          # Release lookups share the runner's address and its anonymous limit.
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ -f requirements.txt ]; then
             python -m pip install --upgrade pip
             python -m pip install -r requirements.txt -r requirements-dev.txt
           fi
           sudo apt-get update
-          sudo apt-get install --yes shellcheck shfmt ripgrep
+          sudo apt-get install --yes shellcheck shfmt ripgrep jq stow
           if [ -f .github/scripts/fetch-shfmt.sh ]; then
             bash .github/scripts/fetch-shfmt.sh "$RUNNER_TEMP/shell-tools"
             echo "$RUNNER_TEMP/shell-tools" >> "$GITHUB_PATH"

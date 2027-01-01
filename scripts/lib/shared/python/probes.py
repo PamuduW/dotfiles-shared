@@ -89,8 +89,12 @@ def stow_targets(repo: Path) -> str:
     home = _home()
     missing = 0
     targets = STOW_TARGETS
-    # Older Dotfiles releases may lack one or both helpers.
-    for name in ("ai-brief", "cloud-lab"):
+    # Older Dotfiles releases may lack these helpers, and only WSL gets
+    # keep-awake. Dotfiles exports the platform it selected.
+    optional = ["ai-brief", "cloud-lab"]
+    if os.environ.get("COMP_PLATFORM") == "wsl":
+        optional.append("keep-awake")
+    for name in optional:
         if (repo / "bin/bin" / name).is_file():
             targets += (("{home}/bin/" + name, "{repo}/bin/bin/" + name),)
     for target_pattern, expected_pattern in targets:
