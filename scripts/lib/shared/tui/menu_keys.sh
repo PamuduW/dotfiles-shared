@@ -60,6 +60,16 @@ menu_key_pending() {
 	read -r -t 0 <"$input_path" 2>/dev/null
 }
 
+# Whether an escape sequence ends here, so that the next key is left to be read.
+# Waiting for a pause instead swallows a key that arrives right after an arrow.
+_menu_keys_escape_is_complete() {
+	case "$1" in
+	'['*[A-Za-z~] | O?) return 0 ;;
+	'['* | O) return 1 ;;
+	*) return 0 ;; # Alt and one key.
+	esac
+}
+
 menu_read_key() {
 	local key seq='' next
 
@@ -73,6 +83,7 @@ menu_read_key() {
 		while tty_read_key_char next -t 0.01; do
 			seq+="$next"
 			((${#seq} >= 16)) && break
+			_menu_keys_escape_is_complete "$seq" && break
 		done
 		if [[ -z "$seq" ]]; then
 			printf '%s\n' 'cancel'
